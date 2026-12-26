@@ -112,6 +112,7 @@ button:disabled { cursor: not-allowed; opacity: .42; }
   .side .move-panel, .side .level-panel { height: 186px; }
   .side .target-panel, .side .help-panel { height: 124px; }
   .side .level-panel { height: 194px; }
+  .side .level-buttons { grid-template-columns: 1fr; }
   .panel { padding: 10px; border-radius: 14px; }
   .board { gap: 2px; }
   .side p:not(.eyebrow) { font-size: 12px; line-height: 1.4; }
