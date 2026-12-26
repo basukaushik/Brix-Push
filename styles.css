@@ -83,7 +83,7 @@ h1 { margin: 4px 0 6px; font-size: clamp(35px, 5vw, 53px); line-height: 1.05; le
 .level-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .level-heading .eyebrow { margin-bottom: 8px; }
 .level-heading output { color: #e9eef7; font-size: 12px; font-weight: 700; }
-input[type="range"] { width: 100%; margin: 7px 0 11px; accent-color: #79c9d5; touch-action: pan-y; }
+input[type="range"] { width: 100%; margin: 18px 0 11px; accent-color: #79c9d5; touch-action: pan-y; }
 .level-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .message { min-height: 44px; margin: 16px 0 10px; color: #a8b7c9; font-size: 14px; text-align: center; }
 .message.success { color: #73dba9; font-weight: 700; }
