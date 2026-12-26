@@ -98,7 +98,8 @@ button:disabled { cursor: not-allowed; opacity: .42; }
   .stat b { font-size: 15px; }
   .stat small { font-size: 9px; }
   .game-layout { grid-template-columns: minmax(0, 1fr); gap: 9px; }
-  .side { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .side { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, 186px); gap: 8px; }
+  .side > .panel { height: 100%; }
   .side .move-panel { order: 1; }
   .side .target-panel { order: 2; }
   .side .help-panel { order: 3; }
