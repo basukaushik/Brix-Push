@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b2b">
+  <meta name="description" content="Brix Push is a classic box-pushing puzzle. Push every box onto a glowing target across 20 levels.">
+  <title>Brix Push</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <p class="kicker">Classic box-pushing puzzle · 20 levels</p>
+      <h1>Brix Push</h1>
+      <p class="sub">Think ahead. Push every box onto a glowing target.</p>
+    </header>
+
+    <section class="stats" aria-label="Game status">
+      <div class="stat"><small>Level</small><b id="level-stat">1 / 20</b></div>
+      <div class="stat"><small>Moves</small><b id="moves-stat">0</b></div>
+      <div class="stat"><small>Boxes on target</small><b id="boxes-stat">0 / 1</b></div>
+      <div class="stat"><small>Status</small><b id="status-stat">Playing</b></div>
+    </section>
+
+    <section class="game-layout">
+      <section class="panel board-panel">
+        <p class="eyebrow">Puzzle board</p>
+        <div id="board" class="board" role="group" aria-label="Brix Push puzzle board"></div>
+      </section>
+
+      <aside class="side">
+        <section class="panel target-panel">
+          <p class="eyebrow">The goal</p>
+          <div class="target-demo" aria-label="Push a box onto a target">
+            <img src="assets/box.png" alt="">
+            <span aria-hidden="true">→</span>
+            <img src="assets/goal.png" alt="">
+            <small>Box on every target</small>
+          </div>
+        </section>
+        <section class="panel help-panel">
+          <p class="eyebrow">How to play</p>
+          <p>Move with the <strong>arrow keys</strong> or pad. Push one box at a time onto each target. Boxes cannot be pulled, so plan each move.</p>
+        </section>
+        <section class="panel move-panel">
+          <p class="eyebrow">Move</p>
+          <div class="directions" aria-label="Directional controls">
+            <img class="move-avatar" src="assets/player.svg" alt="" aria-hidden="true">
+            <button class="move-control" data-dir="up" type="button" aria-label="Move up"><img src="assets/move-arrow.svg" alt=""></button>
+            <button class="move-control" data-dir="left" type="button" aria-label="Move left"><img src="assets/move-arrow.svg" alt=""></button>
+            <button class="move-control" data-dir="down" type="button" aria-label="Move down"><img src="assets/move-arrow.svg" alt=""></button>
+            <button class="move-control" data-dir="right" type="button" aria-label="Move right"><img src="assets/move-arrow.svg" alt=""></button>
+          </div>
+        </section>
+        <section class="panel level-panel">
+          <div class="level-heading">
+            <p class="eyebrow">Level navigator</p>
+            <output id="level-output" for="level-range">1 / 20</output>
+          </div>
+          <label class="sr-only" for="level-range">Choose level</label>
+          <input id="level-range" type="range" min="1" max="20" value="1">
+          <div class="level-buttons">
+            <button id="previous-level" type="button" aria-label="Previous level">Previous</button>
+            <button id="next-level" type="button" aria-label="Next level">Next</button>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <p id="message" class="message" role="status" aria-live="polite">Use the arrow keys or move pad to get started.</p>
+
+    <div class="controls" aria-label="Game controls">
+      <button id="undo" type="button" disabled>Undo</button>
+      <button id="restart" type="button">Restart</button>
+      <button id="sound" type="button" aria-pressed="false">Sound Off</button>
+    </div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

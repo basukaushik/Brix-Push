@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="helmet" x1="17" y1="8" x2="46" y2="39" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F9FDFF"/>
+      <stop offset="1" stop-color="#91C8E8"/>
+    </linearGradient>
+    <linearGradient id="visor" x1="23" y1="16" x2="41" y2="35" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#39799D"/>
+      <stop offset="1" stop-color="#173B5C"/>
+    </linearGradient>
+    <linearGradient id="suit" x1="22" y1="34" x2="42" y2="55" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFC85A"/>
+      <stop offset="1" stop-color="#E78432"/>
+    </linearGradient>
+    <filter id="shadow" x="5" y="4" width="54" height="57" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.5"/>
+      <feOffset dy="2"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".24"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <ellipse cx="32" cy="57" rx="17" ry="3.5" fill="#18324B" fill-opacity=".2"/>
+  <g filter="url(#shadow)" stroke="#173B5C" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 36v12l5 2 2-13m19-1v13l-5 2-2-14" fill="#5DB8D2" stroke-width="2"/>
+    <path d="M21 36c2-3 7-5 11-5s9 2 11 5l4 13c.6 2.3-1.1 4.5-3.5 4.5h-23c-2.4 0-4.1-2.2-3.5-4.5L21 36Z" fill="url(#suit)" stroke-width="2.5"/>
+    <path d="M23 52v3.5c0 1.1.9 2 2 2h5v-5.5m11 0v3.5c0 1.1-.9 2-2 2h-5v-5.5" fill="#244B6A" stroke-width="2"/>
+    <path d="M28 39h8l2 7-6 3-6-3 2-7Z" fill="#E9FAFF" stroke-width="1.8"/>
+    <path d="M32 41v5m-2.5-2.5h5" stroke="#42AFC5" stroke-width="1.8"/>
+    <path d="M32 10V6" stroke="#173B5C" stroke-width="2.5"/>
+    <circle cx="32" cy="5.5" r="2.5" fill="#FFC85A" stroke-width="1.5"/>
+    <path d="M14.5 22c0-8.3 7.2-15 17.5-15s17.5 6.7 17.5 15v5c0 8.4-7.2 14-17.5 14s-17.5-5.6-17.5-14v-5Z" fill="url(#helmet)" stroke-width="2.5"/>
+    <path d="M19 21c0-5.5 5.5-9 13-9s13 3.5 13 9v6c0 6-5.5 9.5-13 9.5S19 33 19 27v-6Z" fill="url(#visor)" stroke-width="1.5"/>
+    <path d="M25 24.5c1.3-1.5 3.2-1.5 4.5 0m5 0c1.3-1.5 3.2-1.5 4.5 0" stroke="#B8F3FF" stroke-width="2.4"/>
+    <path d="M27.5 30c2.5 2.5 6.5 2.5 9 0" stroke="#FFC85A" stroke-width="1.8"/>
+    <path d="M21 17c2-2.3 4.4-3.5 7-4" stroke="#fff" stroke-opacity=".9" stroke-width="1.8"/>
+  </g>
+</svg>
