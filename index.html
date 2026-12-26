@@ -30,41 +30,45 @@
       </section>
 
       <aside class="side">
-        <section class="panel target-panel">
-          <p class="eyebrow">The goal</p>
-          <div class="target-demo" aria-label="Push a box onto a target">
-            <img src="assets/box.png" alt="">
-            <span aria-hidden="true">→</span>
-            <img src="assets/goal.png" alt="">
-            <small>Box on every target</small>
-          </div>
-        </section>
-        <section class="panel help-panel">
-          <p class="eyebrow">How to play</p>
-          <p>Move with the <strong>arrow keys</strong> or pad. Push one box at a time onto each target. Boxes cannot be pulled, so plan each move.</p>
-        </section>
-        <section class="panel move-panel">
-          <p class="eyebrow">Move</p>
-          <div class="directions" aria-label="Directional controls">
-            <img class="move-avatar" src="assets/player.svg" alt="" aria-hidden="true">
-            <button class="move-control" data-dir="up" type="button" aria-label="Move up"><img src="assets/move-arrow.svg" alt=""></button>
-            <button class="move-control" data-dir="left" type="button" aria-label="Move left"><img src="assets/move-arrow.svg" alt=""></button>
-            <button class="move-control" data-dir="down" type="button" aria-label="Move down"><img src="assets/move-arrow.svg" alt=""></button>
-            <button class="move-control" data-dir="right" type="button" aria-label="Move right"><img src="assets/move-arrow.svg" alt=""></button>
-          </div>
-        </section>
-        <section class="panel level-panel">
-          <div class="level-heading">
-            <p class="eyebrow">Level navigator</p>
-            <output id="level-output" for="level-range">1 / 20</output>
-          </div>
-          <label class="sr-only" for="level-range">Choose level</label>
-          <input id="level-range" type="range" min="1" max="20" value="1">
-          <div class="level-buttons">
-            <button id="previous-level" type="button" aria-label="Previous level">Previous</button>
-            <button id="next-level" type="button" aria-label="Next level">Next</button>
-          </div>
-        </section>
+        <div class="side-column side-right">
+          <section class="panel target-panel">
+            <p class="eyebrow">The goal</p>
+            <div class="target-demo" aria-label="Push a box onto a target">
+              <img src="assets/box.png" alt="">
+              <span aria-hidden="true">→</span>
+              <img src="assets/goal.png" alt="">
+              <small>Box on every target</small>
+            </div>
+          </section>
+          <section class="panel level-panel">
+            <div class="level-heading">
+              <p class="eyebrow">Level navigator</p>
+              <output id="level-output" for="level-range">1 / 20</output>
+            </div>
+            <label class="sr-only" for="level-range">Choose level</label>
+            <input id="level-range" type="range" min="1" max="20" value="1">
+            <div class="level-buttons">
+              <button id="previous-level" type="button" aria-label="Previous level">Previous</button>
+              <button id="next-level" type="button" aria-label="Next level">Next</button>
+            </div>
+          </section>
+        </div>
+        <div class="side-column side-left">
+          <section class="panel move-panel">
+            <p class="eyebrow">Move</p>
+            <div class="directions" aria-label="Directional controls">
+              <img class="move-avatar" src="assets/player.svg" alt="" aria-hidden="true">
+              <button class="move-control" data-dir="up" type="button" aria-label="Move up"><img src="assets/move-arrow.svg" alt=""></button>
+              <button class="move-control" data-dir="left" type="button" aria-label="Move left"><img src="assets/move-arrow.svg" alt=""></button>
+              <button class="move-control" data-dir="down" type="button" aria-label="Move down"><img src="assets/move-arrow.svg" alt=""></button>
+              <button class="move-control" data-dir="right" type="button" aria-label="Move right"><img src="assets/move-arrow.svg" alt=""></button>
+            </div>
+          </section>
+          <section class="panel help-panel">
+            <p class="eyebrow">How to play</p>
+            <p>Move with the <strong>arrow keys</strong> or pad. Push one box at a time onto each target. Boxes cannot be pulled, so plan each move.</p>
+          </section>
+        </div>
       </aside>
     </section>
 
