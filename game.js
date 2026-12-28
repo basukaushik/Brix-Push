@@ -29,7 +29,6 @@ const DIRECTIONS = {
   right: 1
 };
 const boardElement = document.getElementById("board");
-const rangeElement = document.getElementById("level-range");
 const messageElement = document.getElementById("message");
 const moveSound = new Audio("assets/knight-move.mp3");
 moveSound.preload = "auto";
@@ -101,75 +100,94 @@ function play(audio, label) {
   audio.play().catch(error => announceSoundError(error, label));
 }
 
+const picker = document.getElementById("picker");
+const win = document.getElementById("win");
+const choices = document.getElementById("choices");
+const undo = document.getElementById("undo");
+const completed = new Set();
+const cells = new Map();
+
 function renderMessage() {
-  messageElement.className = "message";
-  if (soundError) {
-    messageElement.textContent = soundError;
-    messageElement.classList.add("error");
-  } else if (isComplete()) {
-    messageElement.textContent = `All boxes are home in ${history.length} moves!`;
-    messageElement.classList.add("success");
-  } else {
-    messageElement.textContent = "Use the arrow keys or move pad to get started.";
-  }
+  messageElement.textContent = soundError;
 }
 
-function renderBoard() {
-  const cells = [];
-  for (let index = 0; index < SIZE * SIZE; index += 1) {
-    const cell = document.createElement("button");
-    const isFloor = level.floor.has(index);
-    const isGoal = level.goals.has(index);
-    const hasBox = state.boxes.has(index);
-    cell.type = "button";
-    cell.className = `cell ${isFloor ? "floor" : "wall"}${isGoal ? " goal" : ""}`;
-    cell.disabled = !isFloor || isComplete();
-    let occupant = "floor";
-    if (!isFloor) occupant = "wall";
-    else if (hasBox) occupant = isGoal ? "box on target" : "box";
-    else if (index === state.player) occupant = "player";
-    else if (isGoal) occupant = "target";
-    cell.setAttribute("aria-label", `Row ${Math.floor(index / SIZE) + 1}, column ${index % SIZE + 1}: ${occupant}`);
-    if (hasBox || index === state.player || (isGoal && index !== state.player)) {
-      const image = document.createElement("img");
-      image.alt = "";
-      if (hasBox) image.src = `assets/${isGoal ? "box-on-goal.png" : "box.png"}`;
-      else if (index === state.player) {
-        image.src = "assets/player.svg";
-        image.className = "player";
-      } else image.src = "assets/goal.png";
-      cell.append(image);
+// Keep one ring of solid tiles around the walkable area.
+function buildBoard() {
+  cells.clear();
+  boardElement.replaceChildren();
+  const xs = [...level.floor].map(i => i % SIZE);
+  const ys = [...level.floor].map(i => Math.floor(i / SIZE));
+  const left = Math.min(...xs)-1, top = Math.min(...ys)-1;
+  const cols = Math.max(...xs)-left+2, rows = Math.max(...ys)-top+2;
+  boardElement.style.setProperty("--cols", cols);
+  boardElement.style.setProperty("--rows", rows);
+  for (let y=0; y<rows; y++) {
+    for (let x=0; x<cols; x++) {
+      const index = (y+top)*SIZE+x+left;
+      const floor = level.floor.has(index);
+      if (!floor && !xs.some((v,i)=>Math.abs(v-x-left)<=1 && Math.abs(ys[i]-y-top)<=1)) continue;
+      const cell = document.createElement(floor ? "button" : "div");
+      cell.style.gridArea = (y+1)+" / "+(x+1);
+      if (floor) {
+        cell.className = "floor";
+        const marker = document.createElement("span");
+        marker.className = "marker";
+        cell.append(marker);
+        cell.addEventListener("click", () => {
+          for (const [dir, offset] of Object.entries(DIRECTIONS)) {
+            if (state.player + offset === index) makeMove(dir);
+          }
+        });
+        cells.set(index,cell);
+      } else {
+        cell.className = "wall";
+      }
+      boardElement.append(cell);
     }
-    cell.addEventListener("click", () => {
-      if (index === state.player - SIZE) makeMove("up");
-      else if (index === state.player + SIZE) makeMove("down");
-      else if (index === state.player - 1 && state.player % SIZE !== 0) makeMove("left");
-      else if (index === state.player + 1 && state.player % SIZE !== SIZE - 1) makeMove("right");
-    });
-    cells.push(cell);
   }
-  boardElement.replaceChildren(...cells);
 }
 
-function render() {
+function slidePiece(from, to) {
+  const x = from % SIZE - to % SIZE;
+  const y = Math.floor(from / SIZE) - Math.floor(to / SIZE);
+  cells.get(to).animate([
+    {translate: (x * 100) + "% " + (y * 100) + "%"},
+    {translate: "0% 0%"}
+  ], {pseudoElement: "::after", duration: 115, easing: "ease-out"});
+}
+
+function render(previous) {
   const finished = isComplete();
-  const boxesOnTarget = [...state.boxes].filter(box => level.goals.has(box)).length;
-  document.getElementById("level-stat").textContent = `${levelIndex + 1} / ${LEVEL_MAPS.length}`;
-  document.getElementById("moves-stat").textContent = String(history.length);
-  document.getElementById("boxes-stat").textContent = `${boxesOnTarget} / ${level.goals.size}`;
-  document.getElementById("status-stat").textContent = finished ? "Complete" : "Playing";
-  document.getElementById("undo").disabled = history.length === 0;
+  const count = [...state.boxes].filter(box => level.goals.has(box)).length;
+  document.getElementById("level-stat").textContent = String(levelIndex+1).padStart(2,"0");
+  document.getElementById("moves-stat").textContent = history.length;
+  document.getElementById("boxes-stat").textContent = count + "/" + level.goals.size;
+  undo.disabled = !history.length;
   document.getElementById("previous-level").disabled = levelIndex === 0;
-  document.getElementById("next-level").disabled = levelIndex === LEVEL_MAPS.length - 1;
-  document.getElementById("next-level").textContent = finished && levelIndex < LEVEL_MAPS.length - 1 ? "Next level" : "Next";
-  rangeElement.value = String(levelIndex + 1);
-  rangeElement.max = String(LEVEL_MAPS.length);
-  document.getElementById("level-output").textContent = `${levelIndex + 1} / ${LEVEL_MAPS.length}`;
-  document.querySelectorAll(".move-control").forEach(button => {
-    button.disabled = finished || !canMove(button.dataset.dir);
-  });
-  renderBoard();
+  document.getElementById("next-level").disabled = levelIndex === LEVEL_MAPS.length-1;
+  for (const [index,cell] of cells) {
+    const goal = level.goals.has(index);
+    const box = state.boxes.has(index);
+    const piece = box ? (goal ? "done" : "block") : index === state.player ? "player" : "";
+    cell.className = "floor " + piece + (goal ? " goal" : "");
+    const label = {done:"block on target",block:"red block",player:goal?"player on target":"player"}[piece] || (goal ? "gold target" : "floor");
+    cell.setAttribute("aria-label", "Row "+(Math.floor(index/SIZE)+1)+", column "+(index%SIZE+1)+", "+label);
+  }
+  if (previous && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    slidePiece(previous.player, state.player);
+    const from = [...previous.boxes].find(i => !state.boxes.has(i));
+    if (from !== undefined) {
+      const to = [...state.boxes].find(i => !previous.boxes.has(i));
+      slidePiece(from, to);
+    }
+  }
   renderMessage();
+  if (finished) {
+    completed.add(levelIndex);
+    document.getElementById("result").textContent = "Level "+(levelIndex+1)+" solved in "+history.length+" moves.";
+    document.getElementById("advance").textContent = levelIndex===LEVEL_MAPS.length-1 ? "Select level" : "Next level";
+    win.showModal();
+  }
 }
 
 function makeMove(direction) {
@@ -178,10 +196,7 @@ function makeMove(direction) {
   const offset = DIRECTIONS[direction];
   const destination = state.player + offset;
   const next = cloneState(state);
-  if (next.boxes.has(destination)) {
-    next.boxes.delete(destination);
-    next.boxes.add(destination + offset);
-  }
+  if (next.boxes.delete(destination)) next.boxes.add(destination + offset);
   next.player = destination;
   history.push(state);
   state = next;
@@ -189,49 +204,91 @@ function makeMove(direction) {
     play(moveSound, "move");
     if (isComplete()) play(completionSound, "completion");
   }
-  render();
+  render(history.at(-1));
 }
 
 function startLevel(index) {
-  levelIndex = Math.max(0, Math.min(LEVEL_MAPS.length - 1, index));
-  level = parseLevel(LEVEL_MAPS[levelIndex]);
+  levelIndex = index;
+  level = parseLevel(LEVEL_MAPS[index]);
   state = cloneState(level.start);
   history = [];
   soundError = "";
+  buildBoard();
   render();
 }
 
-document.querySelectorAll(".move-control").forEach(button => {
-  button.addEventListener("click", () => makeMove(button.dataset.dir));
+function openPicker() {
+  choices.replaceChildren();
+  LEVEL_MAPS.forEach((_,i) => {
+    const button = document.createElement("button");
+    button.textContent = i+1;
+    if (completed.has(i)) {
+      button.className = "solved";
+      button.setAttribute("aria-label","Level "+(i+1)+", solved");
+    }
+    if (i===levelIndex) button.setAttribute("aria-current","true");
+    button.onclick = () => selectLevel(i);
+    choices.append(button);
+  });
+  picker.showModal();
+}
+
+function selectLevel(index) {
+  picker.close();
+  if (index!==levelIndex) startLevel(index);
+}
+document.getElementById("levels").onclick = openPicker;
+document.getElementById("choose").onclick = openPicker;
+document.getElementById("previous-level").onclick = () => selectLevel(levelIndex-1);
+document.getElementById("next-level").onclick = () => selectLevel(levelIndex+1);
+document.getElementById("help").onclick = () => document.getElementById("guide").showModal();
+document.querySelectorAll(".close").forEach(button => button.onclick = () => button.closest("dialog").close());
+document.getElementById("advance").onclick = () => {
+  win.close();
+  if (levelIndex===LEVEL_MAPS.length-1) openPicker();
+  else startLevel(levelIndex+1);
+};
+document.querySelectorAll("[data-dir]").forEach(button => {
+  button.onclick = () => makeMove(button.dataset.dir);
 });
-document.getElementById("undo").addEventListener("click", () => {
+undo.onclick = () => {
   if (!history.length) return;
+  const previous = state;
   state = history.pop();
   soundError = "";
-  render();
-});
-document.getElementById("restart").addEventListener("click", () => startLevel(levelIndex));
-document.getElementById("sound").addEventListener("click", event => {
+  render(previous);
+};
+document.getElementById("restart").onclick = () => startLevel(levelIndex);
+document.getElementById("sound").onclick = event => {
   soundEnabled = !soundEnabled;
   soundError = "";
-  event.currentTarget.textContent = soundEnabled ? "Sound On" : "Sound Off";
   event.currentTarget.setAttribute("aria-pressed", String(soundEnabled));
   renderMessage();
-});
-rangeElement.addEventListener("input", () => startLevel(Number(rangeElement.value) - 1));
-document.getElementById("previous-level").addEventListener("click", () => startLevel(levelIndex - 1));
-document.getElementById("next-level").addEventListener("click", () => startLevel(levelIndex + 1));
+};
 window.addEventListener("keydown", event => {
-  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return;
-  const direction = {
-    ArrowUp: "up",
-    ArrowDown: "down",
-    ArrowLeft: "left",
-    ArrowRight: "right"
-  }[event.key];
+  if (document.querySelector("dialog[open]")) return;
+  const direction = {ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"}[event.key];
   if (!direction) return;
   event.preventDefault();
   makeMove(direction);
 });
 
+let gesture;
+const stage = boardElement.parentElement;
+stage.addEventListener("pointerdown", event => {
+  if (!event.isPrimary) return;
+  gesture = {x:event.clientX, y:event.clientY, id:event.pointerId, moved:false};
+  event.target.setPointerCapture(event.pointerId);
+});
+stage.addEventListener("pointerup", event => {
+  if (gesture?.id !== event.pointerId) return;
+  const dx = event.clientX-gesture.x, dy = event.clientY-gesture.y;
+  if (Math.max(Math.abs(dx),Math.abs(dy)) < 14) return;
+  gesture.moved = true;
+  makeMove(Math.abs(dx)>Math.abs(dy) ? (dx>0?"right":"left") : (dy>0?"down":"up"));
+});
+stage.addEventListener("click", event => {
+  if (gesture?.moved && event.detail) event.stopPropagation();
+  gesture = null;
+}, true);
 startLevel(0);
