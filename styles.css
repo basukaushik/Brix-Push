@@ -3,6 +3,7 @@
 * { box-sizing:border-box }
 :root { color-scheme:dark; --ink:#020f24; --key:clamp(44px,7dvh,64px) }
 body { margin:0; background:#68c9ff; color:white; font:500 16px Fredoka,sans-serif; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent }
+body:not(:has(dialog[open])) { touch-action:pinch-zoom }
 .scene { position:fixed; inset:0; pointer-events:none; z-index:-1; overflow:hidden;
   background:url(assets/skyline.svg) center/100% 100%,linear-gradient(#55bcff,#90ddff 37%,#d6f6ff 70%) }
 .balloon { position:absolute; background:url(assets/balloon.svg) center/contain no-repeat; width:clamp(46px,7vw,112px); aspect-ratio:10/13; left:12%; top:32%; animation:float 6s ease-in-out infinite alternate }

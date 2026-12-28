@@ -307,22 +307,38 @@ window.addEventListener("keydown", event => {
   makeMove(direction);
 });
 
+const swipeThreshold = 18;
 let gesture;
-const stage = boardElement.parentElement;
-stage.addEventListener("pointerdown", event => {
-  if (!event.isPrimary) return;
-  gesture = {x:event.clientX, y:event.clientY, id:event.pointerId, moved:false};
+let suppressClick = false;
+
+document.addEventListener("pointerdown", event => {
+  gesture = null;
+  suppressClick = false;
+  if (!event.isPrimary || event.button !== 0 || document.querySelector("dialog[open]")) return;
+
+  // Floor tiles are buttons too, and support both taps and swipes.
+  const control = event.target.closest("button:not(.floor)");
+  gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, control };
   event.target.setPointerCapture(event.pointerId);
 });
-stage.addEventListener("pointerup", event => {
+
+document.addEventListener("pointercancel", () => { gesture = null; });
+document.addEventListener("pointerup", event => {
   if (gesture?.id !== event.pointerId) return;
-  const dx = event.clientX-gesture.x, dy = event.clientY-gesture.y;
-  if (Math.max(Math.abs(dx),Math.abs(dy)) < 14) return;
-  gesture.moved = true;
-  makeMove(Math.abs(dx)>Math.abs(dy) ? (dx>0?"right":"left") : (dy>0?"down":"up"));
-});
-stage.addEventListener("click", event => {
-  if (gesture?.moved && event.detail) event.stopPropagation();
+  const {x, y, control} = gesture;
   gesture = null;
+  const dx = event.clientX - x;
+  const dy = event.clientY - y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < swipeThreshold) return;
+
+  // A drag must not also activate a tile or control on release.
+  suppressClick = true;
+  if (control || document.querySelector("dialog[open]")) return;
+  makeMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+});
+
+document.addEventListener("click", event => {
+  if (suppressClick && event.detail) event.stopPropagation();
+  suppressClick = false;
 }, true);
 startLevel(0);
