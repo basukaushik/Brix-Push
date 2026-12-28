@@ -34,6 +34,7 @@ const effects = new Map();
 for (const name of ["move", "push", "target", "complete", "undo", "restart"]) {
   const audio = new Audio("assets/sfx/" + name + ".wav");
   audio.preload = "auto";
+  audio.volume = 0.7;
   effects.set(name, audio);
 }
 
@@ -41,7 +42,15 @@ let levelIndex = 0;
 let level;
 let state;
 let history = [];
-let soundEnabled = false;
+const soundKey = "brix-push.soundEnabled";
+const soundButton = document.getElementById("sound");
+let soundEnabled = true;
+try {
+  soundEnabled = localStorage.getItem(soundKey) !== "false";
+} catch {
+  // Storage may be unavailable in private browsing or embedded games.
+}
+soundButton.setAttribute("aria-pressed", String(soundEnabled));
 let soundError = "";
 
 function parseLevel(rows) {
@@ -277,12 +286,17 @@ document.getElementById("restart").onclick = () => {
   startLevel(levelIndex);
   playEffect("restart");
 };
-document.getElementById("sound").onclick = event => {
+soundButton.onclick = () => {
   soundEnabled = !soundEnabled;
+  soundButton.setAttribute("aria-pressed", String(soundEnabled));
+  try {
+    localStorage.setItem(soundKey, String(soundEnabled));
+  } catch {
+    // The toggle still works for this session.
+  }
   soundError = "";
   if (soundEnabled) playEffect("move");
   else stopEffects();
-  event.currentTarget.setAttribute("aria-pressed", String(soundEnabled));
   renderMessage();
 };
 window.addEventListener("keydown", event => {
