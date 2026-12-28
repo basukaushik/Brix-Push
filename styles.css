@@ -150,3 +150,43 @@ button svg { pointer-events:none }
   .balloon { left:7%; top:22%; width:min(11vw,5dvh) }
   .distant { left:auto; right:7%; top:70%; width:min(9vw,4dvh) }
 }
+
+/* The guide uses the same tiles as the live puzzle. */
+#guide { padding:20px; max-height:92dvh; overscroll-behavior:contain }
+#guide-title { margin:0 48px 10px 0; line-height:44px }
+.lessons { list-style:none; margin:0; padding:0; counter-reset:step }
+.lessons li { counter-increment:step; display:grid; grid-template-columns:28px 1fr; gap:8px 12px; padding:12px 0; border-top:1px solid #31517c }
+.lessons li::before { content:counter(step); display:grid; place-items:center; background:#164880; color:#a1e7ff; border-radius:50%; height:28px; font-weight:700 }
+.lessons h3 { margin:0; font-size:18px; line-height:28px }
+#guide p { margin:0; font-size:15px; line-height:1.35 }
+.lessons p,.example { grid-column:2 }
+.example { display:flex; width:fit-content; box-shadow:0 3px 0 #041633; border-radius:8px; overflow:hidden }
+.example .floor { width:clamp(36px,6dvh,50px); aspect-ratio:1; display:grid; place-items:center; touch-action:auto }
+.example svg { position:relative; z-index:4; width:60%; height:60%; color:#0866cb; transform:rotate(90deg) }
+.example .block svg { color:white; filter:drop-shadow(0 1px 2px #992127) }
+#guide .tip { display:flex; align-items:center; gap:9px; color:#ffda82; margin:4px 0 16px }
+.tip svg { width:20px; flex:none }
+@media(max-height:700px),(max-width:350px) {
+  #guide { padding:12px 15px 16px }
+  #guide .close:first-child { top:10px; right:12px }
+  #guide-title { margin-bottom:4px }
+  .lessons li { gap:5px 8px; padding:7px 0 }
+  #guide p { font-size:14px; line-height:1.25 }
+  .lessons h3 { font-size:16px }
+  #guide .tip { margin:4px 0 10px }
+}
+.example .player::after { inset:0; animation:none }
+@media(max-width:350px) {
+  .lessons p { grid-column:1 / -1 }
+  .lessons li { padding:5px 0 }
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:560px) {
+  #guide { width:min(96vw,780px) }
+  .lessons { display:grid; grid-template-columns:repeat(3,1fr); gap:12px }
+  .lessons li { grid-template-columns:22px 1fr; grid-template-rows:auto auto 1fr; gap:6px }
+  .lessons li::before,.lessons h3 { height:22px; line-height:22px; font-size:14px }
+  .lessons p,.example { grid-column:1 / -1 }
+  .example .floor { width:min(6.6vw,44px) }
+  #guide .tip { float:left; min-height:44px; margin:0 }
+  #guide .primary { float:right; width:30% }
+}

@@ -69,9 +69,39 @@
   <dialog id="guide" aria-labelledby="guide-title">
     <button class="close" aria-label="Close">×</button>
     <h2 id="guide-title">How to play</h2>
-    <p>Move the smiling robot to push each red block onto a gold target. A check mark means the block is in place.</p>
-    <p>Swipe on the board, tap a neighboring tile, or use the arrow buttons or keyboard to move.</p>
-    <p>You can push one block at a time and can’t pull it back. Use Undo if you get stuck.</p>
+    <ol class="lessons">
+      <li>
+        <h3>Move the robot</h3>
+        <div class="example" role="img" aria-label="Move right one tile to stand beside the red block.">
+          <span class="floor player"></span>
+          <span class="floor"><svg><use href="#arrow"/></svg></span>
+          <span class="floor block"></span>
+          <span class="floor goal"></span>
+        </div>
+        <p>Swipe, tap a nearby tile or arrow, or use the arrow keys.</p>
+      </li>
+      <li>
+        <h3>Push the block</h3>
+        <div class="example" role="img" aria-label="The robot is directly left of the block. Push right toward the gold target.">
+          <span class="floor"></span>
+          <span class="floor player"></span>
+          <span class="floor block"><svg><use href="#arrow"/></svg></span>
+          <span class="floor goal"></span>
+        </div>
+        <p>Walk into a block to push it. Push one at a time. No pulling.</p>
+      </li>
+      <li>
+        <h3>Cover every target</h3>
+        <div class="example" role="img" aria-label="The block now covers the gold target and shows a check mark.">
+          <span class="floor"></span>
+          <span class="floor"></span>
+          <span class="floor player"></span>
+          <span class="floor done"><span class="marker"></span></span>
+        </div>
+        <p>Push blocks onto gold targets. Get a check on each to win!</p>
+      </li>
+    </ol>
+    <p class="tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h10a6 6 0 0 1 0 12H9M9 4 4 9l5 5"/></svg>Tap Undo to go back one move.</p>
     <button class="primary close">Got it</button>
   </dialog>
   <dialog id="win" aria-labelledby="win-title">

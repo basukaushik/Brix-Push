@@ -30,12 +30,12 @@ const DIRECTIONS = {
 };
 const boardElement = document.getElementById("board");
 const messageElement = document.getElementById("message");
-const moveSound = new Audio("assets/knight-move.mp3");
-moveSound.preload = "auto";
-moveSound.volume = 0.25;
-const completionSound = new Audio("assets/level-complete.mp3");
-completionSound.preload = "auto";
-completionSound.volume = 0.65;
+const effects = new Map();
+for (const name of ["move", "push", "target", "complete", "undo", "restart"]) {
+  const audio = new Audio("assets/sfx/" + name + ".wav");
+  audio.preload = "auto";
+  effects.set(name, audio);
+}
 
 let levelIndex = 0;
 let level;
@@ -89,15 +89,21 @@ function canMove(direction) {
   return level.floor.has(beyond) && !state.boxes.has(beyond);
 }
 
-function announceSoundError(error, label) {
-  console.error(`Could not play ${label} sound:`, error);
-  soundError = `Could not play ${label} sound.`;
-  renderMessage();
+function stopEffects() {
+  for (const audio of effects.values()) audio.pause();
 }
 
-function play(audio, label) {
+function playEffect(name) {
+  if (!soundEnabled) return;
+  const audio = effects.get(name);
   audio.currentTime = 0;
-  audio.play().catch(error => announceSoundError(error, label));
+  audio.play().catch(error => {
+    // Muting or switching levels can interrupt a pending play request.
+    if (error.name === "AbortError" || !soundEnabled) return;
+    console.error("Could not play sound:", name, error);
+    soundError = "Could not play the " + name + " sound.";
+    renderMessage();
+  });
 }
 
 const picker = document.getElementById("picker");
@@ -196,18 +202,25 @@ function makeMove(direction) {
   const offset = DIRECTIONS[direction];
   const destination = state.player + offset;
   const next = cloneState(state);
-  if (next.boxes.delete(destination)) next.boxes.add(destination + offset);
+  const pushed = next.boxes.delete(destination);
+  const landing = destination + offset;
+  if (pushed) next.boxes.add(landing);
   next.player = destination;
   history.push(state);
   state = next;
-  if (soundEnabled) {
-    play(moveSound, "move");
-    if (isComplete()) play(completionSound, "completion");
+  if (isComplete()) {
+    stopEffects();
+    playEffect("complete");
+  } else if (pushed) {
+    playEffect(level.goals.has(landing) ? "target" : "push");
+  } else {
+    playEffect("move");
   }
   render(history.at(-1));
 }
 
 function startLevel(index) {
+  stopEffects();
   levelIndex = index;
   level = parseLevel(LEVEL_MAPS[index]);
   state = cloneState(level.start);
@@ -256,12 +269,19 @@ undo.onclick = () => {
   const previous = state;
   state = history.pop();
   soundError = "";
+  stopEffects();
+  playEffect("undo");
   render(previous);
 };
-document.getElementById("restart").onclick = () => startLevel(levelIndex);
+document.getElementById("restart").onclick = () => {
+  startLevel(levelIndex);
+  playEffect("restart");
+};
 document.getElementById("sound").onclick = event => {
   soundEnabled = !soundEnabled;
   soundError = "";
+  if (soundEnabled) playEffect("move");
+  else stopEffects();
   event.currentTarget.setAttribute("aria-pressed", String(soundEnabled));
   renderMessage();
 };
